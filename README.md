@@ -2,6 +2,8 @@
 
 ### Projet de Data Science — Home Credit Default Risk
 
+> **En bref** : sur un jeu de test de 61 503 clients jamais utilisé auparavant, le modèle retenu (LightGBM, 20 variables) atteint une **ROC-AUC de 0,748**. Les **10 % de clients jugés les plus risqués concentrent 32,6 % des défauts**. En validation, l'enrichissement des données fait passer la ROC-AUC de 0,598 à 0,744.
+
 ## Présentation
 
 Ce projet de machine learning porte sur la prédiction du risque de défaut de crédit à partir du jeu de données **Home Credit Default Risk**, disponible sur Kaggle.
@@ -57,6 +59,8 @@ Cette approche permet d'évaluer l'apport de chaque nouvelle configuration de do
 | M3 — Installments   |                0,6518 |     0,6638 |
 | **M4 — EXT_SOURCE** |            **0,7338** | **0,7443** |
 
+![Évolution de la ROC-AUC sur validation selon l'enrichissement des données](images/roc-auc-enrichissement.png)
+
 ### Meilleur modèle
 
 **LightGBM — Configuration M4** (20 variables), retenu sur la base de la validation.
@@ -73,7 +77,17 @@ Le jeu de test (20 % des clients, soit 61 503 dossiers) a été mis de côté d�
 * La performance sur le test est **au niveau de la validation** (écart de +0,004 en ROC-AUC pour LightGBM) : la sélection sur la validation n'a pas surestimé la performance.
 * Les **10 % de clients jugés les plus risqués** par LightGBM concentrent **32,6 % des défauts** du jeu de test, soit un taux de défaut 3,3 fois supérieur à la moyenne (8,1 %).
 
-LightGBM présente les meilleures performances sur les cinq configurations étudiées, en validation comme sur le test.
+LightGBM présente les meilleures performances sur les cinq configurations étudiées en validation, et sur la configuration M4 évaluée sur le test.
+
+### Lecture métier : risque par décile et calibration (validation)
+
+![Taux de défaut observé par décile de risque](images/risque-par-decile.png)
+
+Le taux de défaut observé passe de 26,0 % dans le premier décile de risque à environ 1,5 % dans le dernier.
+
+![Courbe de calibration des deux modèles](images/calibration.png)
+
+Les probabilités de LightGBM sont proches des taux de défaut observés. Celles de la régression logistique les surestiment nettement : elle a été entraînée avec `class_weight="balanced"`, ce qui préserve le classement des clients mais pas le niveau de probabilité.
 
 ### Principaux enseignements
 
@@ -108,7 +122,7 @@ La comparaison des configurations et le choix du modèle ont été faits sur l'e
 
 Le découpage entraînement / validation / test est aléatoire (stratifié sur la cible) et non temporel : il ne simule pas une mise en production où le modèle serait appliqué à des demandes postérieures.
 
-Par ailleurs, avant toute utilisation opérationnelle dans un contexte bancaire, il serait nécessaire d'approfondir la calibration des probabilités, la stabilité des performances et la vérification de la disponibilité temporelle des informations utilisées.
+Par ailleurs, avant toute utilisation opérationnelle dans un contexte bancaire, il serait nécessaire de confirmer la calibration des probabilités et la stabilité des performances sur des données plus récentes, et de vérifier la disponibilité temporelle des informations utilisées.
 
 ## Conclusion
 
